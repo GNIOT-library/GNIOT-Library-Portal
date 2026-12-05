@@ -1,5 +1,6 @@
--- Shared portal state for GNIOT Library Portal.
--- Run in the Supabase SQL Editor after choosing who may access this data.
+-- Public visitor mode for the GNIOT Library Portal.
+-- Run this after enabling Supabase anonymous sign-ins.
+-- Anyone who opens the portal can read and edit the shared library state.
 create table if not exists public.portal_sync_state (
   key text primary key check (key in ('gniot_portal_html_v1', 'gniot_portal_members_v1')),
   value jsonb not null,
@@ -13,12 +14,13 @@ alter table public.portal_sync_state enable row level security;
 grant select, insert, update, delete on public.portal_sync_state to authenticated;
 
 drop policy if exists "signed in users can sync portal state" on public.portal_sync_state;
-create policy "signed in users can sync portal state"
+drop policy if exists "anonymous visitors can sync portal state" on public.portal_sync_state;
+create policy "anonymous visitors can sync portal state"
   on public.portal_sync_state
   for all
   to authenticated
-  using (true)
-  with check (true);
+  using ((select (auth.jwt()->>'is_anonymous')::boolean) is true)
+  with check ((select (auth.jwt()->>'is_anonymous')::boolean) is true);
 
 do $$
 begin
