@@ -1,5 +1,5 @@
--- Shared portal state for GNIOT Library Portal.
--- Signed-in portal users can read and edit the shared library state.
+-- Public demo login mode for the GNIOT Library Portal.
+-- Anyone can read and edit the shared library state. Demo credentials are only a UI gate.
 create table if not exists public.portal_sync_state (
   key text primary key check (key in ('gniot_portal_html_v1', 'gniot_portal_members_v1')),
   value jsonb not null,
@@ -14,12 +14,12 @@ grant select, insert, update, delete on public.portal_sync_state to authenticate
 
 drop policy if exists "signed in users can sync portal state" on public.portal_sync_state;
 drop policy if exists "anonymous visitors can sync portal state" on public.portal_sync_state;
-create policy "signed in users can sync portal state"
+create policy "anonymous visitors can sync portal state"
   on public.portal_sync_state
   for all
   to authenticated
-  using ((auth.jwt()->>'is_anonymous' is distinct from 'true'))
-  with check ((auth.jwt()->>'is_anonymous' is distinct from 'true'));
+  using (true)
+  with check (true);
 
 do $$
 begin
